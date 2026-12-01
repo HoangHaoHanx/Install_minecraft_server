@@ -1,0 +1,28 @@
+# Runtime & Installed Minecraft Server Data (NEVER COMMIT SECRETS OR WORLDS)
+/server/
+/runtime/
+/playit/
+/web_panel/
+/logs/
+/.tmp/
+server_config.json
+
+# Docker Runtime Data & Secrets
+/docker/crafty/config/
+/docker/crafty/backups/
+/docker/crafty/logs/
+/docker/crafty/import/
+/docker/crafty/playit_data/
+/docker/crafty/.env
+/docker/mcsmanager/data/
+/docker/mcsmanager/playit_data/
+/docker/mcsmanager/.env
+*playit*.toml
+*playit-secret*
+default-creds.txt
+
+# Java / Build / OS Artifacts
+*.class
+*.log
+.DS_Store
+Thumbs.db

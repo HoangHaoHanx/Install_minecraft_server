@@ -1,0 +1,70 @@
+# ==============================================================================
+# DOCKER STACK 1: CRAFTY CONTROLLER 4 (CHUYEN BIET 100% CHO MINECRAFT HOSTING)
+# Nguon ma nguon mo chinh thuc: https://gitlab.com/crafty-controller/crafty-4
+# Tinh nang: Bieu do CPU/RAM, Console, File Manager sua file/giai nen truc tiep,
+#            Tao da Server (Paper/Fabric/Forge/NeoForge/Vanilla), Backup tu dong,
+#            Phan quyen User/Staff (giong het giao dien cac trang thue Hosting).
+# Luu y an toan: Dung Named Volumes cho servers/backups de tranh loi hong chunk
+#                tren Windows Docker Desktop (WSL2), giu bind mount ./config de
+#                doc tai khoan dang nhap mac dinh (default-creds.txt).
+# ==============================================================================
+
+services:
+  crafty:
+    container_name: mc_crafty_panel
+    image: registry.gitlab.com/crafty-controller/crafty-4:latest
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Asia/Ho_Chi_Minh}
+    ports:
+      # Giao dien Web Panel HTTPS (Mac dinh chi mo tren 127.0.0.1 de bao mat;
+      # doi PANEL_BIND_IP=0.0.0.0 trong file .env neu muon truy cap tu mang LAN/VPS)
+      - "${PANEL_BIND_IP:-127.0.0.1}:${CRAFTY_HTTPS_PORT:-8443}:8443"
+      # Cong Server Minecraft Java chinh & dai cong phu cho da server
+      - "25565:25565"
+      - "25565:25565/udp"
+      - "25566-25575:25566-25575"
+      # Cong Voice Chat (Simple Voice Chat UDP) & GeyserMC Bedrock UDP
+      - "24454:24454/udp"
+      - "19132:19132/udp"
+    volumes:
+      - ./config:/crafty/app/config
+      - crafty_servers:/crafty/servers
+      - crafty_backups:/crafty/backups
+      - crafty_logs:/crafty/logs
+      - crafty_import:/crafty/import
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - mc_panel_net
+
+  # Tuy chon bat kem Playit.gg Agent (docker compose --profile playit up -d)
+  # Lay PLAYIT_SECRET_KEY tai: https://playit.gg/account/agents/new-docker
+  # Khi tao Tunnel tren Playit.gg, tro Local Address ve: crafty:25565
+  playit:
+    container_name: mc_crafty_playit
+    image: ghcr.io/playit-cloud/playit-agent:latest
+    profiles:
+      - playit
+    restart: unless-stopped
+    environment:
+      - SECRET_KEY=${PLAYIT_SECRET_KEY:-}
+    volumes:
+      - playit_certs:/var/lib/playit
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - crafty
+    networks:
+      - mc_panel_net
+
+volumes:
+  crafty_servers:
+  crafty_backups:
+  crafty_logs:
+  crafty_import:
+  playit_certs:
+
+networks:
+  mc_panel_net:
+    driver: bridge

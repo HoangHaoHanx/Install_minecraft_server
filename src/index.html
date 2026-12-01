@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mc-session-token" content="__MC_SESSION_TOKEN__" />
+  <title>Minecraft Hosting Panel VN — Multi-JDK | MeowIce &amp; Etil Flags | Playit.gg | Docker Ready</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --card: #1b2538;
+      --border: #2e3d56;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(90deg, #0b1324, #17253d);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      display: grid; place-items: center;
+      font-weight: 800; color: #052e16; font-size: 17px;
+      box-shadow: 0 4px 12px rgba(34,197,94,0.25);
+    }
+    .brand h1 { margin: 0; font-size: 16.5px; letter-spacing: 0.2px; }
+    .brand small { color: var(--muted); font-size: 12px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--panel);
+    }
+    .badge.ok { border-color: #16a34a; color: #4ade80; background: rgba(34,197,94,0.12); }
+    .badge.off { border-color: #475569; color: #94a3b8; }
+    .badge.info { border-color: #2563eb; color: #60a5fa; background: rgba(59,130,246,0.12); }
+    .badge.warn { border-color: #d97706; color: #fbbf24; background: rgba(245,158,11,0.12); }
+    .badge.sec { border-color: #9333ea; color: #c084fc; background: rgba(168,85,247,0.12); }
+
+    .nav {
+      display: flex; gap: 6px; padding: 10px 24px;
+      background: var(--panel); border-bottom: 1px solid var(--border); overflow-x: auto;
+    }
+    .nav button {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 8px 15px; border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; font-size: 13px;
+    }
+    .nav button:hover { color: var(--text); background: var(--card); }
+    .nav button.active { color: #fff; background: rgba(34,197,94,0.16); border-color: var(--accent); }
+
+    main { max-width: 1300px; margin: 0 auto; padding: 20px 24px 60px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+
+    .banner {
+      padding: 12px 16px; border-radius: 10px; margin-bottom: 16px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .banner.running { border-color: var(--amber); background: rgba(245,158,11,0.12); }
+    .banner.error { border-color: var(--red); background: rgba(239,68,68,0.14); }
+    .banner.done { border-color: var(--accent); background: rgba(34,197,94,0.12); }
+
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 10px; font-size: 15.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .card p.desc { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.14); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #052e16; }
+    .btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.purple { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .btn.amber { background: var(--amber); border-color: var(--amber); color: #1f1300; }
+    .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn.sm { padding: 5px 10px; font-size: 12px; }
+
+    .console-box {
+      background: #04070e; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; height: 350px; overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; line-height: 1.45; color: #cbd5e1; white-space: pre-wrap; word-break: break-word;
+    }
+    .editor-box {
+      width: 100%; min-height: 320px; resize: vertical;
+      background: #04070e; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.5;
+    }
+    .cmd-bar { display: flex; gap: 8px; margin-top: 10px; }
+    input, select {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 8px; font-size: 13px; width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .field { margin-bottom: 12px; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); cursor: pointer; font-size: 12.5px; font-weight: 600;
+    }
+    .chip.active { border-color: var(--accent); background: rgba(34,197,94,0.18); color: #4ade80; }
+
+    .loader-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px;
+    }
+    .loader-card {
+      padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); cursor: pointer;
+    }
+    .loader-card:hover { border-color: var(--blue); }
+    .loader-card.active { border-color: var(--accent); background: rgba(34,197,94,0.14); }
+    .loader-card strong { display: block; font-size: 14px; }
+    .loader-card span { font-size: 11px; color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
+    .mod-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 10px 12px; border: 1px solid var(--border); background: var(--card); border-radius: 8px; margin-bottom: 8px;
+    }
+    .mod-item h4 { margin: 0 0 3px; font-size: 13.5px; }
+    .mod-item p { margin: 0; font-size: 12px; color: var(--muted); }
+    .code-preview {
+      background: #04070e; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #93c5fd;
+      word-break: break-all; max-height: 150px; overflow-y: auto;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      max-width: 440px; width: 100%; padding: 20px;
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 16px; }
+    .modal p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">MC</div>
+      <div>
+        <h1>MINECRAFT HOSTING PANEL VN (LIGHTWEIGHT EDITION)</h1>
+        <small id="sysInfo">Dang ket noi bao mat toi may chu quan ly...</small>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge sec" title="Da kich hoat Session Token chong CSRF/RCE">Bao Mat: CSRF TOKEN</span>
+      <span class="badge info" id="badgeVersion">MC: -- | Loader: --</span>
+      <span class="badge off" id="badgeServer">Server: DA TAT</span>
+      <span class="badge off" id="badgePlayit">Playit.gg: DA TAT</span>
+      <span class="badge warn" id="badgeFlags">Flags: MEOWICE</span>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <button class="active" onclick="showTab('dashboard', this)">Bang Dieu Khien &amp; Console</button>
+    <button onclick="showTab('versions', this)">Phien Ban, Loader &amp; JDK</button>
+    <button onclick="showTab('mods', this)">Kho Mod / Plugin Modrinth</button>
+    <button onclick="showTab('files', this)">Quan Ly File &amp; Backup</button>
+    <button onclick="showTab('flags', this)">JVM Flags, Properties &amp; Docker</button>
+  </nav>
+
+  <main>
+    <div id="taskBanner" class="banner" style="display:none;">
+      <div>
+        <strong id="taskTitle">Thong bao</strong>: <span id="taskMessage"></span>
+      </div>
+      <button class="btn sm" onclick="hideTaskBanner()">An</button>
+    </div>
+
+    <div id="playitBanner" class="banner done" style="display:none;">
+      <div>
+        <strong>PLAYIT.GG CLAIM LINK:</strong>
+        <a id="playitClaimLink" href="#" target="_blank" rel="noopener noreferrer" style="color:#4ade80; font-weight:700;"></a>
+        <span style="font-size:12px; color:var(--muted);"> (Mo link de lien ket tai khoan Playit.gg &amp; lay IP cong khai)</span>
+      </div>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab active">
+      <div class="grid grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <h2>Dieu Khien Server Minecraft</h2>
+          <p class="desc">Khoi dong, tat an toan (lenh <code>stop</code>) hoac tu dong cai dat toan bo phu hop phien ban hien tai.</p>
+          <div class="btn-row">
+            <button class="btn primary" onclick="apiPost('/api/server/start')">Khoi Dong Server</button>
+            <button class="btn red" onclick="apiPost('/api/server/stop')">Dung Server</button>
+            <button class="btn amber" onclick="apiPost('/api/server/restart')">Khoi Dong Lai</button>
+            <button class="btn blue" onclick="askConfirm('Cai dat tu dong', 'Tu dong tai Java phu hop, Server MC (' + currentConfig.mc_version + ' - ' + currentConfig.loader.toUpperCase() + '), Playit.gg va cap nhat Flags?', () => apiPost('/api/install/auto', {}))">Cai Dat Tat Ca</button>
+          </div>
+          <div class="chip-row" style="margin-top:12px; margin-bottom:0;">
+            <button class="chip" onclick="quickCmd('list')">Xem Nguoi Choi (list)</button>
+            <button class="chip" onclick="quickCmd('save-all')">Luu World (save-all)</button>
+            <button class="chip" onclick="quickCmd('spark tps')">Kiem Tra TPS</button>
+            <button class="chip" onclick="quickCmd('whitelist list')">Whitelist</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Playit.gg Tunnel &amp; Trang Thai He Thong</h2>
+          <p class="desc">Mo IP cong khai khong can mo Port Router / Radmin / Hamachi.</p>
+          <div class="btn-row">
+            <button class="btn primary" onclick="apiPost('/api/playit/start')">Bat Playit.gg</button>
+            <button class="btn red" onclick="apiPost('/api/playit/stop')">Tat Playit.gg</button>
+            <a class="btn" href="https://playit.gg/account/agents" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Trang Quan Ly Playit.gg</a>
+          </div>
+          <div style="margin-top:12px; font-size:12px; color:var(--muted);" id="installChecks">
+            Java: -- | Server Jar: -- | Playit Binary: -- | Dung luong trong: --
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>
+            <span>Console Server Minecraft</span>
+            <button class="btn sm" onclick="scrollBottom('serverLog')">Cuon Xuong</button>
+          </h2>
+          <div id="serverLog" class="console-box">Chua co log server...</div>
+          <form class="cmd-bar" onsubmit="sendMcCommand(event)">
+            <input id="mcCmdInput" type="text" placeholder="Nhap lenh console (vd: op TenBan, gamemode creative TenBan, say Xin chao)..." />
+            <button class="btn primary" type="submit">Gui Lenh</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Log Playit.gg Tunnel</span>
+            <button class="btn sm" onclick="scrollBottom('playitLog')">Cuon Xuong</button>
+          </h2>
+          <div id="playitLog" class="console-box">Chua bat Playit.gg...</div>
+          <p style="margin:10px 0 0; font-size:12px; color:var(--muted);">
+            Lan dau bat Playit.gg, he thong se tu bat link <code>https://playit.gg/claim/...</code> hien len thanh mau xanh phia tren de ban tao Tunnel Java (port <code>25565</code>).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VERSIONS & MULTI-JDK -->
+    <section id="tab-versions" class="tab">
+      <div class="card">
+        <h2>Chon Phien Ban Minecraft, Loader &amp; Tu Dong Chon JDK</h2>
+        <p class="desc">He thong ho tro ca chuan phien ban moi <strong>26.x</strong> lan <strong>1.21.11 / 1.20.1 / 1.16.5 / 1.12.2</strong>, tu dong tai rieng <strong>JDK 8, JDK 17 hoac GraalVM 25</strong> de khong bao gio bi xung dot Forge/Mod cu.</p>
+
+        <div class="field">
+          <label>Chon nhanh Phien Ban Minecraft:</label>
+          <div class="chip-row" id="versionChips"></div>
+          <label for="mcVersionInput">Hoac nhap Phien Ban bat ky (vd: 26.3, 1.21.11, 1.20.1, 1.16.5, 1.12.2):</label>
+          <div class="btn-row">
+            <input id="mcVersionInput" type="text" value="1.21.11" style="max-width:260px;" oninput="updateJavaHint()" />
+            <span class="badge info" id="jdkAutoHint">Tu dong dung: GraalVM 25 / JDK 21+</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Chon Loader / Nhan Server:</label>
+          <div class="loader-grid" id="loaderGrid">
+            <div class="loader-card" data-loader="fabric" onclick="selectLoader('fabric')">
+              <strong>Fabric</strong>
+              <span>Cai Mod nhe, toi uu TPS (Mod)</span>
+            </div>
+            <div class="loader-card" data-loader="leaf" onclick="selectLoader('leaf')">
+              <strong>LeafMC</strong>
+              <span>Fork Paper sieu muot cho MeowIce Flags (Plugin)</span>
+            </div>
+            <div class="loader-card" data-loader="paper" onclick="selectLoader('paper')">
+              <strong>PaperMC</strong>
+              <span>Server Plugin pho bien, on dinh (Plugin)</span>
+            </div>
+            <div class="loader-card" data-loader="purpur" onclick="selectLoader('purpur')">
+              <strong>Purpur</strong>
+              <span>Tuy bien cao, tuong thich Paper/Spigot (Plugin)</span>
+            </div>
+            <div class="loader-card" data-loader="neoforge" onclick="selectLoader('neoforge')">
+              <strong>NeoForge</strong>
+              <span>Mod loader hien dai cho 1.20.2+ &amp; 26.x (Mod)</span>
+            </div>
+            <div class="loader-card" data-loader="forge" onclick="selectLoader('forge')">
+              <strong>Forge</strong>
+              <span>Modpack truyen thong (Tu tai JDK 8 cho 1.12/1.16)</span>
+            </div>
+            <div class="loader-card" data-loader="vanilla" onclick="selectLoader('vanilla')">
+              <strong>Vanilla (Goc)</strong>
+              <span>Mojang chinh chu, khong Mod/Plugin</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn primary" onclick="installSelectedLoader()">Tai &amp; Cai Dat Phien Ban + Loader Nay</button>
+          <button class="btn" onclick="saveBasicConfig()">Chi Luu Cau Hinh (Khong Tai Lai)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MODRINTH MODS & PLUGINS -->
+    <section id="tab-mods" class="tab">
+      <div class="grid grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <h2>Kho Mod / Plugin Modrinth (Loc Chuan Theo Version)</h2>
+          <p class="desc">Tu dong kiem tra tuong thich cho MC <strong id="modTargetVersion">1.21.11</strong> (<strong id="modTargetLoader">fabric</strong>). Ho tro day du kho Paper/Spigot/Purpur khi chay LeafMC.</p>
+          <div class="cmd-bar" style="margin-top:0; margin-bottom:12px;">
+            <input id="modSearchInput" type="text" placeholder="Nhap ten Mod/Plugin (vd: lithium, spark, luckperms, worldedit, geyser)..." onkeydown="if(event.key==='Enter') searchModrinth()" />
+            <button class="btn primary" onclick="searchModrinth()">Tim Kiem</button>
+          </div>
+          <div id="modSearchResults" style="max-height:360px; overflow-y:auto;">
+            <p style="font-size:13px; color:var(--muted);">Nhap tu khoa va bam Tim Kiem, hoac chon cac goi khuyen dung ben phai.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Cai Dat Nhanh &amp; Upload Luong Nhi Phan An Toan</h2>
+          <p class="desc">Cai nhanh cac goi toi uu hoac tai len truc tiep file <code>.jar</code> (truyen binary stream khong ton RAM, gioi han an toan 256MB).</p>
+          <div class="btn-row" id="presetModsRow" style="margin-bottom:16px;"></div>
+
+          <div class="field">
+            <label>Cai dat tu URL truc tiep (.jar):</label>
+            <div class="cmd-bar" style="margin-top:0;">
+              <input id="directJarUrl" type="text" placeholder="https://example.com/plugin-or-mod.jar" />
+              <button class="btn blue" onclick="installDirectUrl()">Tai URL</button>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label>Upload file .jar tu may tinh / dien thoai:</label>
+            <div class="cmd-bar" style="margin-top:0;">
+              <input id="localJarFile" type="file" accept=".jar" />
+              <button class="btn amber" onclick="uploadLocalJar()">Tai Len</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Danh Sach Mod &amp; Plugin Da Cai</span>
+          <button class="btn sm" onclick="loadInstalledMods()">Lam Moi</button>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Thu Muc</th>
+              <th>Ten File</th>
+              <th>Dung Luong</th>
+              <th>Trang Thai</th>
+              <th>Thao Tac</th>
+            </tr>
+          </thead>
+          <tbody id="installedModsBody">
+            <tr><td colspan="5" style="color:var(--muted);">Dang tai danh sach...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: FILE MANAGER & BACKUPS -->
+    <section id="tab-files" class="tab">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>
+            <span>Trinh Chinh Sua File Cau Hinh (server/)</span>
+            <button class="btn sm" onclick="loadServerFiles()">Lam Moi File</button>
+          </h2>
+          <p class="desc">Chinh sua truc tiep <code>server.properties</code>, <code>paper-global.yml</code>, <code>spigot.yml</code>, <code>whitelist.json</code>, <code>ops.json</code> hoac xem file log.</p>
+          <div class="field">
+            <label for="serverFileSelect">Chon tep trong thu muc <code>server/</code>:</label>
+            <select id="serverFileSelect" onchange="openSelectedServerFile()"></select>
+          </div>
+          <div class="field">
+            <textarea id="fileEditorArea" class="editor-box" placeholder="Chon mot tep cau hinh o tren de xem hoac chinh sua..."></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="saveFileBtn" onclick="saveCurrentServerFile()">Luu Noi Dung File</button>
+            <span style="font-size:12px; color:var(--muted);" id="fileEditorHint"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Sao Luu An Toan World &amp; Cau Hinh (Backups)</span>
+            <button class="btn sm" onclick="loadBackups()">Lam Moi</button>
+          </h2>
+          <p class="desc">Nen toan bo thu muc <code>world</code> va tep cau hinh thanh file <code>.zip</code> luu tai thu muc <code>backups/</code> truoc khi doi phien ban hay cai mod lon.</p>
+          <div class="btn-row" style="margin-bottom:14px;">
+            <button class="btn primary" onclick="createBackup()">+ Tao Ban Sao Luu (.zip) Ngay</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Ten Ban Sao Luu (backups/)</th>
+                <th>Kich Thuoc</th>
+              </tr>
+            </thead>
+            <tbody id="backupsBody">
+              <tr><td colspan="2" style="color:var(--muted);">Chua co ban sao luu nao.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: FLAGS, PROPERTIES & DOCKER PANEL -->
+    <section id="tab-flags" class="tab">
+      <div class="card" style="margin-bottom:16px; border-color:#7e22ce;">
+        <h2>Che Do Docker Hosting Panel Chuyen Nghiep (Crafty Controller 4 &amp; MCSManager)</h2>
+        <p class="desc">Bo cai dat da tich hop san cau hinh Docker Compose ma nguon mo tai <code>docker/crafty/</code> va <code>docker/mcsmanager/</code> (day du Bieu do CPU/RAM, Da Server, Phan quyen Staff, SFTP/Zip, Backup tu dong &amp; Playit.gg Container — giong het cac dich vu thue Server Minecraft).</p>
+        <div class="code-preview">
+# Chay tu Menu chinh ( Tuy chon [6] CHE DO DOCKER HOSTING PANEL ) hoac chay lenh:
+cd docker/crafty &amp;&amp; docker compose up -d          # Mo Crafty Controller 4 tai https://127.0.0.1:8443
+cd docker/mcsmanager &amp;&amp; docker compose up -d      # Mo MCSManager Panel tai http://127.0.0.1:23333
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Cau Hinh RAM &amp; JVM Flags (MeowIce / Etil)</h2>
+          <p class="desc">Tu dong can chinh <code>Xms &lt;= Xmx</code>, loai bo co x86 AVX tren ARM64 va tu dong ha co an toan neu chay JDK 8 / JDK 17.</p>
+
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="ramMin">RAM Khoi Tao -Xms (MB):</label>
+              <input id="ramMin" type="number" min="512" step="512" value="4096" />
+            </div>
+            <div class="field">
+              <label for="ramMax">RAM Toi Da -Xmx (MB):</label>
+              <input id="ramMax" type="number" min="512" step="512" value="6144" />
+            </div>
+          </div>
+
+          <div class="chip-row">
+            <button class="chip" onclick="setRam(2048, 4096)">2G - 4G</button>
+            <button class="chip" onclick="setRam(4096, 6144)">4G - 6G</button>
+            <button class="chip" onclick="setRam(6144, 8192)">6G - 8G</button>
+            <button class="chip" onclick="setRam(8192, 12288)">8G - 12G</button>
+            <button class="chip" onclick="setRam(16384, 16384)">16G</button>
+            <button class="chip" onclick="setRam(32768, 32768)">32G (ZGC)</button>
+          </div>
+
+          <div class="field">
+            <label for="flagProfile">Bo JVM Startup Flags:</label>
+            <select id="flagProfile">
+              <option value="meowice_g1gc">MeowIce Flags - G1GC (Khuyen nghi &lt; 32GB RAM)</option>
+              <option value="meowice_zgc">MeowIce Flags - ZGC (Server lon &gt;= 32GB RAM, 10+ Cores)</option>
+              <option value="etil_flags">Etil Minecraft Flags (G1GC toi uu cho Adoptium/HotSpot)</option>
+              <option value="aikar">Aikar Flags (Co dien on dinh)</option>
+              <option value="default">Mac dinh (Khong dung Flags)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Xem truoc dong lenh JVM se khoi chay:</label>
+            <div class="code-preview" id="flagsPreview">--</div>
+          </div>
+
+          <button class="btn primary" onclick="saveFlagConfig()">Luu RAM &amp; JVM Flags</button>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Chinh Nhanh server.properties</span>
+            <button class="btn sm" onclick="loadProperties()">Tai Lai</button>
+          </h2>
+          <p class="desc">Giu nguyen comment goc cua tep <code>server/server.properties</code>.</p>
+          <div class="grid grid-2">
+            <div class="field">
+              <label>Che Do Ban Quyen (online-mode):</label>
+              <select id="prop_online_mode">
+                <option value="true">true (Chi TK Ban Quyen)</option>
+                <option value="false">false (Cho phep Cracked / Legacy)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>So Nguoi Choi Toi Da (max-players):</label>
+              <input id="prop_max_players" type="number" min="1" value="20" />
+            </div>
+            <div class="field">
+              <label>Che Do Choi (gamemode):</label>
+              <select id="prop_gamemode">
+                <option value="survival">survival (Sinh ton)</option>
+                <option value="creative">creative (Sang tao)</option>
+                <option value="adventure">adventure (Phieu luu)</option>
+                <option value="spectator">spectator (Khan gia)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Do Kho (difficulty):</label>
+              <select id="prop_difficulty">
+                <option value="easy">easy (De)</option>
+                <option value="normal">normal (Binh thuong)</option>
+                <option value="hard">hard (Kho)</option>
+                <option value="peaceful">peaceful (Hoa binh)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Port Server (server-port):</label>
+              <input id="prop_server_port" type="number" min="1024" max="65535" value="25565" />
+            </div>
+            <div class="field">
+              <label>Tam Nhin (view-distance):</label>
+              <input id="prop_view_distance" type="number" min="2" max="32" value="10" />
+            </div>
+            <div class="field">
+              <label>PvP (pvp):</label>
+              <select id="prop_pvp">
+                <option value="true">true (Bat PvP)</option>
+                <option value="false">false (Tat PvP)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Whitelist (white-list):</label>
+              <select id="prop_whitelist">
+                <option value="false">false (Mo tu do)</option>
+                <option value="true">true (Chi danh sach cho phep)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Ten Hien Thi Server (motd):</label>
+            <input id="prop_motd" type="text" value="Minecraft Server VN - MeowIce Flags + Playit.gg" />
+          </div>
+          <button class="btn primary" onclick="saveProperties()">Luu server.properties</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- INLINE CONFIRM MODAL (NO BROWSER confirm/alert NEEDED) -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="confirmTitle">Xac nhan thao tac</h3>
+      <p id="confirmBody"></p>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn" onclick="closeConfirm()">Huy</button>
+        <button class="btn primary" id="confirmOkBtn">Dong Y</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SESSION_TOKEN = (document.querySelector('meta[name="mc-session-token"]') || {}).content || "";
+    const POPULAR_VERSIONS = ["26.3", "26.2", "26.1.2", "1.21.11", "1.21.10", "1.21.8", "1.21.4", "1.20.4", "1.20.1", "1.16.5", "1.12.2"];
+    const MOD_PRESETS = [
+      { slug: "fabric-api", label: "Fabric API" },
+      { slug: "lithium", label: "Lithium (Toi uu TPS)" },
+      { slug: "ferrite-core", label: "FerriteCore (Giam RAM)" },
+      { slug: "spark", label: "Spark (Do Lag/TPS)" },
+      { slug: "chunky", label: "Chunky (Pre-gen Map)" },
+      { slug: "simple-voice-chat", label: "Voice Chat" }
+    ];
+    const PLUGIN_PRESETS = [
+      { slug: "spark", label: "Spark (Do Lag/TPS)" },
+      { slug: "chunky", label: "Chunky (Pre-gen Map)" },
+      { slug: "viaversion", label: "ViaVersion" },
+      { slug: "viabackwards", label: "ViaBackwards" },
+      { slug: "luckperms", label: "LuckPerms (Phan quyen)" },
+      { slug: "worldedit", label: "WorldEdit" }
+    ];
+
+    let currentConfig = { mc_version: "1.21.11", loader: "fabric", ram_min_mb: 4096, ram_max_mb: 6144, flag_profile: "meowice_g1gc" };
+    let selectedLoader = "fabric";
+    let firstLoad = true;
+    let lastTaskSeq = -1;
+    let dismissedTaskSeq = -1;
+    let pendingConfirmFn = null;
+
+    function authHeaders(extra) {
+      return Object.assign({ "X-MC-Token": SESSION_TOKEN }, extra || {});
+    }
+
+    async function apiGet(url) {
+      const res = await fetch(url, { headers: authHeaders() });
+      return await res.json();
+    }
+
+    async function apiPost(url, bodyObj) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: bodyObj ? JSON.stringify(bodyObj) : "{}"
+      });
+      const data = await res.json();
+      if (data.message) {
+        dismissedTaskSeq = -1;
+        showBanner(data.ok ? "done" : "error", data.message);
+      }
+      setTimeout(pollStatus, 350);
+      return data;
+    }
+
+    function askConfirm(title, text, onOk) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmBody").textContent = text;
+      pendingConfirmFn = onOk;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeConfirm() {
+      pendingConfirmFn = null;
+      document.getElementById("confirmModal").classList.remove("open");
+    }
+
+    document.getElementById("confirmOkBtn").onclick = () => {
+      const fn = pendingConfirmFn;
+      closeConfirm();
+      if (fn) fn();
+    };
+
+    function showTab(name, btn) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      if (btn) btn.classList.add("active");
+      if (name === "mods") loadInstalledMods();
+      if (name === "files") { loadServerFiles(); loadBackups(); }
+      if (name === "flags") loadProperties();
+    }
+
+    function detectReqJdkClient(ver) {
+      const parts = (ver || "").trim().split(/[.-]/);
+      const p0 = parseInt(parts[0] || "26", 10);
+      const p1 = parseInt(parts[1] || "0", 10);
+      const p2 = parseInt(parts[2] || "0", 10);
+      if (p0 >= 25) return "GraalVM 25 / JDK 21+";
+      if (p0 === 1) {
+        if (p1 <= 16) return "Temurin JDK 8 (Tu dong tai rieng)";
+        if (p1 <= 19 || (p1 === 20 && p2 <= 4)) return "Temurin JDK 17 (Tu dong tai rieng)";
+      }
+      return "GraalVM 25 / JDK 21+";
+    }
+
+    function updateJavaHint() {
+      const v = document.getElementById("mcVersionInput").value.trim();
+      document.getElementById("jdkAutoHint").textContent = "Tu dong dung: " + detectReqJdkClient(v);
+    }
+
+    function renderVersionChips() {
+      const box = document.getElementById("versionChips");
+      const cur = document.getElementById("mcVersionInput").value.trim();
+      box.innerHTML = "";
+      POPULAR_VERSIONS.forEach(v => {
+        const b = document.createElement("button");
+        b.className = "chip" + (v === cur ? " active" : "");
+        b.textContent = v + (v === "1.21.11" ? " (Pho bien)" : (v === "26.3" ? " (Moi)" : ""));
+        b.onclick = () => {
+          document.getElementById("mcVersionInput").value = v;
+          updateJavaHint();
+          renderVersionChips();
+        };
+        box.appendChild(b);
+      });
+      updateJavaHint();
+    }
+
+    function selectLoader(loader) {
+      selectedLoader = loader;
+      document.querySelectorAll(".loader-card").forEach(c => {
+        c.classList.toggle("active", c.dataset.loader === loader);
+      });
+    }
+
+    function renderPresets(loader) {
+      const isPlugin = ["paper", "purpur", "leaf"].includes((loader || "").toLowerCase());
+      const list = isPlugin ? PLUGIN_PRESETS : MOD_PRESETS;
+      const box = document.getElementById("presetModsRow");
+      box.innerHTML = "";
+      list.forEach(item => {
+        const b = document.createElement("button");
+        b.className = "btn sm";
+        b.textContent = "+ " + item.label;
+        b.onclick = () => installModrinthSlug(item.slug);
+        box.appendChild(b);
+      });
+    }
+
+    function scrollBottom(id) {
+      const el = document.getElementById(id);
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function showBanner(type, msg) {
+      const b = document.getElementById("taskBanner");
+      b.style.display = "flex";
+      b.className = "banner " + (type || "");
+      document.getElementById("taskTitle").textContent =
+        type === "error" ? "LOI" : (type === "running" ? "DANG XU LY" : "THONG BAO");
+      document.getElementById("taskMessage").textContent = msg;
+    }
+
+    function hideTaskBanner() {
+      dismissedTaskSeq = lastTaskSeq;
+      document.getElementById("taskBanner").style.display = "none";
+    }
+
+    async function pollStatus() {
+      try {
+        const st = await apiGet("/api/status");
+        if (!st || !st.ok) return;
+        currentConfig = st.config || currentConfig;
+
+        document.getElementById("sysInfo").textContent =
+          "HDH: " + st.os + " (" + st.arch + ") | JDK yeu cau: Java " + (st.required_java || 25) +
+          " (" + (st.java_installed ? "San sang" : "Se tu tai khi cai") + ")";
+
+        document.getElementById("badgeVersion").textContent =
+          "MC: " + currentConfig.mc_version + " | " + currentConfig.loader.toUpperCase();
+
+        const bSrv = document.getElementById("badgeServer");
+        bSrv.textContent = st.server_running ? "Server: DANG CHAY" : "Server: DA TAT";
+        bSrv.className = "badge " + (st.server_running ? "ok" : "off");
+
+        const bPlay = document.getElementById("badgePlayit");
+        bPlay.textContent = st.playit_running ? "Playit.gg: DANG CHAY" : "Playit.gg: DA TAT";
+        bPlay.className = "badge " + (st.playit_running ? "ok" : "off");
+
+        document.getElementById("badgeFlags").textContent = "Flags: " + currentConfig.flag_profile.toUpperCase();
+
+        document.getElementById("installChecks").textContent =
+          "Java " + (st.required_java || 25) + ": " + (st.java_installed ? "OK" : "Chua cai") +
+          " | Server Jar: " + (st.server_installed ? "OK" : "Chua cai") +
+          " | Playit: " + (st.playit_installed ? "OK" : "Chua cai") +
+          (st.free_disk_gb >= 0 ? (" | Trong: " + st.free_disk_gb + " GB") : "");
+
+        document.getElementById("modTargetVersion").textContent = currentConfig.mc_version;
+        document.getElementById("modTargetLoader").textContent = currentConfig.loader;
+        document.getElementById("flagsPreview").textContent = st.flags_preview || "";
+
+        if (st.playit_claim_url) {
+          document.getElementById("playitBanner").style.display = "flex";
+          const link = document.getElementById("playitClaimLink");
+          link.href = st.playit_claim_url;
+          link.textContent = st.playit_claim_url;
+        }
+
+        lastTaskSeq = typeof st.task_seq === "number" ? st.task_seq : 0;
+        if (st.task_status === "running") {
+          showBanner("running", st.task_message || "");
+        } else if (lastTaskSeq !== dismissedTaskSeq && (st.task_status === "error" || (st.task_status === "done" && st.task_message))) {
+          showBanner(st.task_status, st.task_message);
+        }
+
+        const srvLogEl = document.getElementById("serverLog");
+        const atBottomSrv = srvLogEl.scrollTop + srvLogEl.clientHeight >= srvLogEl.scrollHeight - 25;
+        srvLogEl.textContent = (st.server_logs && st.server_logs.length) ? st.server_logs.join("\n") : "Chua co log server...";
+        if (atBottomSrv) srvLogEl.scrollTop = srvLogEl.scrollHeight;
+
+        const playLogEl = document.getElementById("playitLog");
+        const atBottomPlay = playLogEl.scrollTop + playLogEl.clientHeight >= playLogEl.scrollHeight - 25;
+        playLogEl.textContent = (st.playit_logs && st.playit_logs.length) ? st.playit_logs.join("\n") : "Chua bat Playit.gg...";
+        if (atBottomPlay) playLogEl.scrollTop = playLogEl.scrollHeight;
+
+        if (firstLoad) {
+          firstLoad = false;
+          document.getElementById("mcVersionInput").value = currentConfig.mc_version || "1.21.11";
+          selectedLoader = currentConfig.loader || "fabric";
+          selectLoader(selectedLoader);
+          renderVersionChips();
+          renderPresets(selectedLoader);
+          document.getElementById("ramMin").value = currentConfig.ram_min_mb || 4096;
+          document.getElementById("ramMax").value = currentConfig.ram_max_mb || 6144;
+          document.getElementById("flagProfile").value = currentConfig.flag_profile || "meowice_g1gc";
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function quickCmd(cmd) {
+      await apiPost("/api/server/command", { command: cmd });
+    }
+
+    async function sendMcCommand(e) {
+      e.preventDefault();
+      const inp = document.getElementById("mcCmdInput");
+      const cmd = inp.value.trim();
+      if (!cmd) return;
+      inp.value = "";
+      await apiPost("/api/server/command", { command: cmd });
+    }
+
+    async function installSelectedLoader() {
+      const ver = document.getElementById("mcVersionInput").value.trim() || "1.21.11";
+      await apiPost("/api/install/loader", { mc_version: ver, loader: selectedLoader });
+      renderPresets(selectedLoader);
+    }
+
+    async function saveBasicConfig() {
+      const ver = document.getElementById("mcVersionInput").value.trim() || "1.21.11";
+      let rMin = Number(document.getElementById("ramMin").value) || 4096;
+      let rMax = Number(document.getElementById("ramMax").value) || 6144;
+      if (rMin > rMax) rMin = rMax;
+      await apiPost("/api/config/save", {
+        mc_version: ver,
+        loader: selectedLoader,
+        ram_min_mb: rMin,
+        ram_max_mb: rMax,
+        flag_profile: document.getElementById("flagProfile").value
+      });
+      renderPresets(selectedLoader);
+    }
+
+    function setRam(minMb, maxMb) {
+      document.getElementById("ramMin").value = minMb;
+      document.getElementById("ramMax").value = maxMb;
+      document.getElementById("flagProfile").value = maxMb >= 32768 ? "meowice_zgc" : "meowice_g1gc";
+    }
+
+    async function saveFlagConfig() {
+      let rMin = Math.max(512, Number(document.getElementById("ramMin").value) || 4096);
+      let rMax = Math.max(512, Number(document.getElementById("ramMax").value) || 6144);
+      if (rMin > rMax) {
+        rMin = rMax;
+        document.getElementById("ramMin").value = rMin;
+      }
+      await apiPost("/api/config/save", {
+        mc_version: currentConfig.mc_version,
+        loader: currentConfig.loader,
+        ram_min_mb: rMin,
+        ram_max_mb: rMax,
+        flag_profile: document.getElementById("flagProfile").value
+      });
+    }
+
+    async function searchModrinth() {
+      const q = document.getElementById("modSearchInput").value.trim();
+      const box = document.getElementById("modSearchResults");
+      box.innerHTML = "<p style='color:var(--muted)'>Dang tim kiem tren Modrinth...</p>";
+      try {
+        const data = await apiGet("/api/modrinth/search?q=" + encodeURIComponent(q) +
+          "&version=" + encodeURIComponent(currentConfig.mc_version) +
+          "&loader=" + encodeURIComponent(currentConfig.loader));
+        const hits = data.hits || [];
+        if (!hits.length) {
+          box.innerHTML = "<p style='color:var(--muted)'>Khong tim thay goi nao khop voi MC " + escapeHtml(currentConfig.mc_version) + " (" + escapeHtml(currentConfig.loader) + ").</p>";
+          return;
+        }
+        box.innerHTML = "";
+        hits.forEach(h => {
+          const div = document.createElement("div");
+          div.className = "mod-item";
+          div.innerHTML =
+            "<div><h4>" + escapeHtml(h.title || h.slug) + "</h4>" +
+            "<p>" + escapeHtml((h.description || "").slice(0, 125)) + "</p></div>" +
+            "<button class='btn sm primary'>Cai Dat</button>";
+          div.querySelector("button").onclick = () => installModrinthSlug(h.slug);
+          box.appendChild(div);
+        });
+      } catch (e) {
+        box.innerHTML = "<p style='color:var(--red)'>Loi ket noi Modrinth: " + escapeHtml(e.message) + "</p>";
+      }
+    }
+
+    async function installModrinthSlug(slug) {
+      showBanner("running", "Dang kiem tra tuong thich va tai " + slug + " tu Modrinth...");
+      await apiPost("/api/mods/install", { source: "modrinth", slug: slug });
+      loadInstalledMods();
+    }
+
+    async function installDirectUrl() {
+      const url = document.getElementById("directJarUrl").value.trim();
+      if (!url) {
+        showBanner("error", "Vui long dan duong link URL file .jar!");
+        return;
+      }
+      showBanner("running", "Dang tai file .jar tu URL...");
+      await apiPost("/api/mods/install", { source: "url", url: url });
+      document.getElementById("directJarUrl").value = "";
+      loadInstalledMods();
+    }
+
+    async function uploadLocalJar() {
+      const inp = document.getElementById("localJarFile");
+      if (!inp.files || !inp.files.length) {
+        showBanner("error", "Vui long chon file .jar tren may truoc!");
+        return;
+      }
+      const file = inp.files[0];
+      if (!file.name.toLowerCase().endsWith(".jar")) {
+        showBanner("error", "Chi chap nhan tep co duoi .jar!");
+        return;
+      }
+      showBanner("running", "Dang tai len " + file.name + "...");
+      try {
+        const res = await fetch("/api/mods/upload", {
+          method: "POST",
+          headers: authHeaders({
+            "Content-Type": "application/octet-stream",
+            "X-File-Name": encodeURIComponent(file.name),
+            "X-Target-Folder": "auto"
+          }),
+          body: file
+        });
+        const data = await res.json();
+        showBanner(data.ok ? "done" : "error", data.message || "Hoan tat");
+        inp.value = "";
+        loadInstalledMods();
+      } catch (e) {
+        showBanner("error", "Upload that bai: " + e.message);
+      }
+    }
+
+    async function loadInstalledMods() {
+      const data = await apiGet("/api/mods/list");
+      const body = document.getElementById("installedModsBody");
+      const items = data.files || [];
+      if (!items.length) {
+        body.innerHTML = "<tr><td colspan='5' style='color:var(--muted)'>Chua co Mod hoac Plugin nao duoc cai dat.</td></tr>";
+        return;
+      }
+      body.innerHTML = "";
+      items.forEach(f => {
+        const tr = document.createElement("tr");
+        const enabled = !f.name.endsWith(".disabled");
+        tr.innerHTML =
+          "<td><code>" + escapeHtml(f.folder) + "/</code></td>" +
+          "<td><strong>" + escapeHtml(f.name) + "</strong></td>" +
+          "<td>" + (f.size_kb || 0) + " KB</td>" +
+          "<td><span class='badge " + (enabled ? "ok" : "off") + "'>" + (enabled ? "DANG BAT" : "DA TAT") + "</span></td>" +
+          "<td class='btn-row'>" +
+          "<button class='btn sm' data-act='toggle'>" + (enabled ? "Tat" : "Bat") + "</button>" +
+          "<button class='btn sm red' data-act='del'>Xoa</button>" +
+          "</td>";
+        tr.querySelector("[data-act='toggle']").onclick = () => toggleMod(f.folder, f.name);
+        tr.querySelector("[data-act='del']").onclick = () =>
+          askConfirm("Xoa Mod/Plugin", "Ban chac chan muon xoa vinh vien " + f.name + "?", () => deleteMod(f.folder, f.name));
+        body.appendChild(tr);
+      });
+    }
+
+    async function toggleMod(folder, filename) {
+      await apiPost("/api/mods/toggle", { folder, filename });
+      loadInstalledMods();
+    }
+
+    async function deleteMod(folder, filename) {
+      await apiPost("/api/mods/delete", { folder, filename });
+      loadInstalledMods();
+    }
+
+    async function loadServerFiles() {
+      const data = await apiGet("/api/files/list");
+      const sel = document.getElementById("serverFileSelect");
+      const files = data.files || [];
+      const prev = sel.value;
+      sel.innerHTML = "";
+      if (!files.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "(Chua co file cau hinh trong server/)";
+        sel.appendChild(opt);
+        return;
+      }
+      files.forEach(f => {
+        const opt = document.createElement("option");
+        opt.value = f.path;
+        opt.dataset.ro = f.readonly ? "1" : "0";
+        opt.textContent = f.path + " (" + f.size_kb + " KB)" + (f.readonly ? " [Chi xem]" : "");
+        sel.appendChild(opt);
+      });
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+      openSelectedServerFile();
+    }
+
+    async function openSelectedServerFile() {
+      const sel = document.getElementById("serverFileSelect");
+      const path = sel.value;
+      if (!path) return;
+      const ro = sel.selectedOptions[0] && sel.selectedOptions[0].dataset.ro === "1";
+      const data = await apiGet("/api/files/read?path=" + encodeURIComponent(path));
+      const area = document.getElementById("fileEditorArea");
+      area.value = data.ok ? (data.content || "") : ("Khong the doc file: " + (data.message || ""));
+      area.readOnly = ro;
+      document.getElementById("saveFileBtn").disabled = ro;
+      document.getElementById("fileEditorHint").textContent = ro ? "File log chi xem, khong ghi de." : ("Dang mo: server/" + path);
+    }
+
+    async function saveCurrentServerFile() {
+      const path = document.getElementById("serverFileSelect").value;
+      if (!path) return;
+      const content = document.getElementById("fileEditorArea").value;
+      await apiPost("/api/files/write", { path, content });
+    }
+
+    async function loadBackups() {
+      const data = await apiGet("/api/backups/list");
+      const body = document.getElementById("backupsBody");
+      const list = data.backups || [];
+      if (!list.length) {
+        body.innerHTML = "<tr><td colspan='2' style='color:var(--muted)'>Chua co ban sao luu nao trong backups/.</td></tr>";
+        return;
+      }
+      body.innerHTML = "";
+      list.forEach(b => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td><code>" + escapeHtml(b.name) + "</code></td><td>" + escapeHtml(b.size_mb) + " MB</td>";
+        body.appendChild(tr);
+      });
+    }
+
+    async function createBackup() {
+      await apiPost("/api/backups/create", {});
+      setTimeout(loadBackups, 2500);
+    }
+
+    async function loadProperties() {
+      const p = await apiGet("/api/properties");
+      if (!p) return;
+      if (p["online-mode"]) document.getElementById("prop_online_mode").value = p["online-mode"];
+      if (p["max-players"]) document.getElementById("prop_max_players").value = p["max-players"];
+      if (p["gamemode"]) document.getElementById("prop_gamemode").value = p["gamemode"];
+      if (p["difficulty"]) document.getElementById("prop_difficulty").value = p["difficulty"];
+      if (p["server-port"]) document.getElementById("prop_server_port").value = p["server-port"];
+      if (p["view-distance"]) document.getElementById("prop_view_distance").value = p["view-distance"];
+      if (p["pvp"]) document.getElementById("prop_pvp").value = p["pvp"];
+      if (p["white-list"]) document.getElementById("prop_whitelist").value = p["white-list"];
+      if (p["motd"] !== undefined) document.getElementById("prop_motd").value = p["motd"];
+    }
+
+    async function saveProperties() {
+      await apiPost("/api/properties", {
+        "online-mode": document.getElementById("prop_online_mode").value,
+        "max-players": document.getElementById("prop_max_players").value,
+        "gamemode": document.getElementById("prop_gamemode").value,
+        "difficulty": document.getElementById("prop_difficulty").value,
+        "server-port": document.getElementById("prop_server_port").value,
+        "view-distance": document.getElementById("prop_view_distance").value,
+        "pvp": document.getElementById("prop_pvp").value,
+        "white-list": document.getElementById("prop_whitelist").value,
+        "motd": document.getElementById("prop_motd").value
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    renderVersionChips();
+    pollStatus();
+    setInterval(pollStatus, 2000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+# ==============================================================================
+# DOCKER STACK 2: MCSMANAGER PANEL (HE THONG HOSTING DA NODE / GAME SERVER)
+# Nguon ma nguon mo chinh thuc: https://github.com/MCSManager/MCSManager
+# Tinh nang: Giao dien Hosting chuyen nghiep cong 23333, Quan ly File/Zip truc
+#            tiep, Terminal da phien, Bieu do tai nguyen, Lich hen, Da nguoi dung.
+# ==============================================================================
+
+services:
+  mcsm-daemon:
+    container_name: mc_mcsmanager_daemon
+    image: githubyumao/mcsmanager-daemon:latest
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Asia/Ho_Chi_Minh}
+    ports:
+      - "${PANEL_BIND_IP:-127.0.0.1}:${MCSM_DAEMON_PORT:-24444}:24444"
+      - "25565:25565"
+      - "25565:25565/udp"
+      - "24454:24454/udp"
+      - "19132:19132/udp"
+    volumes:
+      - mcsm_daemon_data:/opt/mcsmanager/daemon/data
+      - mcsm_daemon_logs:/opt/mcsmanager/daemon/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - mcsm_net
+
+  mcsm-web:
+    container_name: mc_mcsmanager_web
+    image: githubyumao/mcsmanager-web:latest
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Asia/Ho_Chi_Minh}
+    ports:
+      - "${PANEL_BIND_IP:-127.0.0.1}:${MCSM_WEB_PORT:-23333}:23333"
+    volumes:
+      - mcsm_web_data:/opt/mcsmanager/web/data
+      - mcsm_web_logs:/opt/mcsmanager/web/logs
+    depends_on:
+      - mcsm-daemon
+    networks:
+      - mcsm_net
+
+  # Tuy chon bat kem Playit.gg Agent (docker compose --profile playit up -d)
+  # Khi tao Tunnel tren Playit.gg, tro Local Address ve: mcsm-daemon:25565
+  playit:
+    container_name: mc_mcsmanager_playit
+    image: ghcr.io/playit-cloud/playit-agent:latest
+    profiles:
+      - playit
+    restart: unless-stopped
+    environment:
+      - SECRET_KEY=${PLAYIT_SECRET_KEY:-}
+    volumes:
+      - mcsm_playit_certs:/var/lib/playit
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - mcsm-daemon
+    networks:
+      - mcsm_net
+
+volumes:
+  mcsm_daemon_data:
+  mcsm_daemon_logs:
+  mcsm_web_data:
+  mcsm_web_logs:
+  mcsm_playit_certs:
+
+networks:
+  mcsm_net:
+    driver: bridge

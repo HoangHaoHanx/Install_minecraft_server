@@ -1,7 +1,7 @@
 @echo off
 setlocal
 chcp 65001 >nul 2>&1
-title Trinh Cai Dat & Quan Ly Server Minecraft (Win/Mac/Linux) - MC 1.21.11
+title Trinh Cai Dat ^& Hosting Panel Server Minecraft v2.0 (Win/Mac/Linux)
 
 set "SCRIPT_DIR=%~dp0"
 
